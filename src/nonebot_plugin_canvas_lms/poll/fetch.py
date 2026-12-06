@@ -35,7 +35,10 @@ async def fetch(config: Config) -> FullRecord:
                 grading_type=assignment.grading_type,
             )
     for announcement in await list_announcements(config, [c.id for c in courses_list]):
-        announcements[str(announcement.course_id)][str(announcement.id)] = AnnouncementRecord(
+        course_id=getattr(announcement,"course_id",None) or str(
+            announcement.context_code
+        ).removeprefix("course_")
+        announcements[str(course_id)][str(announcement.id)] = AnnouncementRecord(
             title=announcement.title,
             read_state=announcement.read_state,
             html_url=announcement.html_url,
